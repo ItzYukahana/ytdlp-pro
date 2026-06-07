@@ -37,6 +37,12 @@ No supported JavaScript runtime could be found
 
 # Возможности
 
+## Продвинутые функции (Новое)
+* **Автоматическое определение плейлистов:** Скрипт мгновенно проверяет ссылку. Если это плейлист, он автоматически создаст отдельную папку с названием плейлиста и сохранит все файлы туда.
+* **Архив загрузок (archive.txt):** Умное скачивание для плейлистов. Программа запоминает уникальные ID всех скачанных файлов. Если интернет оборвется или плейлист обновится, скрипт пропустит старые видео и скачает только новые.
+* **Игнорирование ошибок:** Пропуск удаленных, скрытых или заблокированных видео в плейлистах (процесс загрузки не прерывается).
+* **Встроенное обновление:** Возможность обновить ядро yt-dlp до последней версии прямо из стартового меню нажатием клавиши U.
+
 ## Видео
 
 ### Режим 1 — Оригинал
@@ -111,7 +117,7 @@ log.txt
 yt-dlp pro.bat
 
 Далее:
-1. Вставьте ссылку.
+1. Вставьте ссылку на видео/плейлист ИЛИ введите "U" для обновления yt-dlp.
 2. Выберите режим:
    * Видео
    * Аудио
@@ -153,8 +159,8 @@ To use this program, you must download YT-DLP and FFmpeg separately:
 * **FFmpeg:** [Download from GitHub](https://github.com/BtbN/FFmpeg-Builds/releases)
 
 **File Placement:**
-* The yt-dlp executable (e.g., `.exe`) must be located in the root folder of the project and named exactly `yt-dlp`.
-* The FFmpeg files must be located in a folder named `FFmpeg` within the root of the project.
+* The yt-dlp executable (e.g., .exe) must be located in the root folder of the project and named exactly yt-dlp.
+* The FFmpeg files must be located in a folder named FFmpeg within the root of the project.
 
 ### JavaScript Runtime
 Installing a JavaScript Runtime is strongly recommended.
@@ -165,9 +171,9 @@ Without a JS Runtime yt-dlp may show:
 No supported JavaScript runtime could be found
 
 This may cause:
-  missing video formats;
-  extraction errors;
-  unavailable resolutions.
+* missing video formats;
+* extraction errors;
+* unavailable resolutions.
 
 Recommended
 Install Deno:
@@ -177,64 +183,70 @@ Restart the program after installation.
 
 # Features
 
+## Advanced Features (New)
+* **Automatic Playlist Detection:** The script instantly analyzes the URL. If it detects a playlist, it automatically creates a dedicated folder and downloads all items there.
+* **Download Archive (archive.txt):** Smart downloading for playlists. The program remembers the IDs of successfully downloaded files. If interrupted or updated, it will only download new videos and skip existing ones.
+* **Error Handling:** Skips deleted, hidden, or region-blocked videos in playlists without stopping the entire download process.
+* **In-App Updater:** Press U in the start menu to instantly update the yt-dlp core to the latest version.
+
 ## Video
 
 ### Option 1 — Original
 Downloads:
-  best available video quality;
-  best available audio quality;
-  original format.
+* best available video quality;
+* best available audio quality;
+* original format.
 
 ### Option 2 — Custom Quality
 Available resolutions:
-  144p
-  240p
-  480p
-  720p
-  1080p
-  1440p
-  2160p (4K)
+* 144p
+* 240p
+* 480p
+* 720p
+* 1080p
+* 1440p
+* 2160p (4K)
 
 Automatic bitrate selection.
 
 ### Option 3 — 1080p + MP3
 Downloads video and extracts audio as MP3.
 Includes:
-  embedded cover artwork;
-  metadata;
-  artist information (when available).
+* embedded cover artwork;
+* metadata;
+* artist information (when available).
 
 ## Audio
 
 ### Option 1 — Original
 Downloads audio without re-encoding.
 Includes:
-  cover artwork;
-  metadata;
-  artist information.
+* cover artwork;
+* metadata;
+* artist information.
 
 ### Option 2 — Format Selection
 Supported formats:
-  WAV
-  MP3
-  FLAC
-  M4A (AAC)
-  OPUS
+* WAV
+* MP3
+* FLAC
+* M4A (AAC)
+* OPUS
 
 All formats include:
-  cover artwork;
-  metadata;
-  artist information.
+* cover artwork;
+* metadata;
+* artist information.
 
 ### Option 3 — M4A 320 kbps
 Downloads audio as:
-  AAC (.m4a)
-  320 kbps
+* AAC (.m4a)
+* 320 kbps
 
 Includes:
-  cover artwork;
-  metadata;
-  artist information.
+* cover artwork;
+* metadata;
+* artist information.
 
 # Logging
 
@@ -253,10 +265,10 @@ Run:
 yt-dlp pro.bat
 
 Then:
-1. Paste a URL.
+1. Paste a URL OR type "U" to update yt-dlp.
 2. Select:
-   Video
-   Audio
+   * Video
+   * Audio
 3. Choose quality or format.
 4. Wait for the download to finish.
 
