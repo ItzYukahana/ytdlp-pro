@@ -150,4 +150,116 @@ A simple downloader based on yt-dlp for downloading videos and audio from suppor
 To use this program, you must download YT-DLP and FFmpeg separately:
 
 * **YT-DLP:** [Download from GitHub](https://github.com/yt-dlp/yt-dlp/releases)
-* **FFmpeg:** [Download from GitHub](https://github.
+* **FFmpeg:** [Download from GitHub](https://github.com/BtbN/FFmpeg-Builds/releases)
+
+**File Placement:**
+* The yt-dlp executable (e.g., `.exe`) must be located in the root folder of the project and named exactly `yt-dlp`.
+* The FFmpeg files must be located in a folder named `FFmpeg` within the root of the project.
+
+### JavaScript Runtime
+Installing a JavaScript Runtime is strongly recommended.
+
+Why?
+Without a JS Runtime yt-dlp may show:
+
+No supported JavaScript runtime could be found
+
+This may cause:
+  missing video formats;
+  extraction errors;
+  unavailable resolutions.
+
+Recommended
+Install Deno:
+Deno Official Website deno.com
+
+Restart the program after installation.
+
+# Features
+
+## Video
+
+### Option 1 — Original
+Downloads:
+  best available video quality;
+  best available audio quality;
+  original format.
+
+### Option 2 — Custom Quality
+Available resolutions:
+  144p
+  240p
+  480p
+  720p
+  1080p
+  1440p
+  2160p (4K)
+
+Automatic bitrate selection.
+
+### Option 3 — 1080p + MP3
+Downloads video and extracts audio as MP3.
+Includes:
+  embedded cover artwork;
+  metadata;
+  artist information (when available).
+
+## Audio
+
+### Option 1 — Original
+Downloads audio without re-encoding.
+Includes:
+  cover artwork;
+  metadata;
+  artist information.
+
+### Option 2 — Format Selection
+Supported formats:
+  WAV
+  MP3
+  FLAC
+  M4A (AAC)
+  OPUS
+
+All formats include:
+  cover artwork;
+  metadata;
+  artist information.
+
+### Option 3 — M4A 320 kbps
+Downloads audio as:
+  AAC (.m4a)
+  320 kbps
+
+Includes:
+  cover artwork;
+  metadata;
+  artist information.
+
+# Logging
+
+All downloads are saved to:
+log.txt
+
+Log format:
+№ | URL | Mode | Platform | Size | Title | Date Time | Status
+
+Example:
+1 | https://youtube.com/... | audio | youtube | 3810000 | My Song | 07.06.2026 20:32 | successfully
+
+# Usage
+
+Run:
+yt-dlp pro.bat
+
+Then:
+1. Paste a URL.
+2. Select:
+   Video
+   Audio
+3. Choose quality or format.
+4. Wait for the download to finish.
+
+# About the Project
+This project was created entirely using AI (Artificial Intelligence).
+Distributed under the MIT License.
