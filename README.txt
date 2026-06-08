@@ -21,8 +21,7 @@
 
 Зачем это нужно?
 Без JS Runtime yt-dlp может выводить предупреждения:
-
-No supported JavaScript runtime could be found
+"No supported JavaScript runtime could be found"
 
 В результате:
 * некоторые форматы видео могут отсутствовать;
@@ -39,9 +38,10 @@ No supported JavaScript runtime could be found
 
 ## Продвинутые функции (Новое)
 * **Автоматическое определение плейлистов:** Скрипт мгновенно проверяет ссылку. Если это плейлист, он автоматически создаст отдельную папку с названием плейлиста и сохранит все файлы туда.
-* **Архив загрузок (archive.txt):** Умное скачивание для плейлистов. Программа запоминает уникальные ID всех скачанных файлов. Если интернет оборвется или плейлист обновится, скрипт пропустит старые видео и скачает только новые.
+* **Умные раздельные архивы (папка Archive):** Программа запоминает уникальные ID скачанных файлов. Для каждого пресета качества (например, 1080p видео или FLAC аудио) создается свой независимый архив. Если интернет оборвется, скрипт пропустит уже скачанные видео.
+* **Очистка архивов:** В главном меню добавлена кнопка "9" для быстрого удаления всех логов архивирования, если вы хотите перекачать файлы заново.
 * **Игнорирование ошибок:** Пропуск удаленных, скрытых или заблокированных видео в плейлистах (процесс загрузки не прерывается).
-* **Встроенное обновление:** Возможность обновить ядро yt-dlp до последней версии прямо из стартового меню нажатием клавиши U.
+* **Встроенное обновление:** Возможность обновить ядро yt-dlp до последней версии прямо из стартового меню нажатием клавиши "U".
 
 ## Видео
 
@@ -63,8 +63,8 @@ No supported JavaScript runtime could be found
 
 Программа автоматически подбирает подходящий видеопоток и аудио.
 
-### Режим 3 — 1080p + MP3
-Скачивает видео и автоматически извлекает аудио в формате MP3.
+### Режим 3 — 1080p MP4 (стандарт)
+Скачивает лучшее видео (с ограничением до 1080p) и аудио, после чего автоматически объединяет их в удобный формат MP4.
 Дополнительно:
 * встроенная обложка;
 * метаданные;
@@ -109,7 +109,7 @@ log.txt
 № | ссылка | режим | платформа | размер | название | дата и время | статус
 
 Пример:
-145824 | https://youtube.com/... | audio | youtube | 3810000 | My Song | 07.06.2026 20:32 | successfully
+1 | https://youtube.com/... | 2 | youtube | 3810000 | My Song | 07.06.2026 20:32 | successfully
 
 # Использование
 
@@ -117,7 +117,7 @@ log.txt
 yt-dlp pro.bat
 
 Далее:
-1. Вставьте ссылку на видео/плейлист ИЛИ введите "U" для обновления yt-dlp.
+1. Вставьте ссылку на видео/плейлист ИЛИ введите "U" для обновления, "9" для очистки архивов.
 2. Выберите режим:
    * Видео
    * Аудио
@@ -167,8 +167,7 @@ Installing a JavaScript Runtime is strongly recommended.
 
 Why?
 Without a JS Runtime yt-dlp may show:
-
-No supported JavaScript runtime could be found
+"No supported JavaScript runtime could be found"
 
 This may cause:
 * missing video formats;
@@ -185,9 +184,10 @@ Restart the program after installation.
 
 ## Advanced Features (New)
 * **Automatic Playlist Detection:** The script instantly analyzes the URL. If it detects a playlist, it automatically creates a dedicated folder and downloads all items there.
-* **Download Archive (archive.txt):** Smart downloading for playlists. The program remembers the IDs of successfully downloaded files. If interrupted or updated, it will only download new videos and skip existing ones.
+* **Smart Categorized Archives (Archive folder):** The program remembers the IDs of successfully downloaded files. It creates separate, independent archive files for each quality preset (e.g., 1080p video or FLAC audio). If interrupted, it will only download new videos and skip existing ones.
+* **Clear Archives:** Added option "9" in the main menu to quickly wipe all archive logs if you need to re-download files.
 * **Error Handling:** Skips deleted, hidden, or region-blocked videos in playlists without stopping the entire download process.
-* **In-App Updater:** Press U in the start menu to instantly update the yt-dlp core to the latest version.
+* **In-App Updater:** Press "U" in the start menu to instantly update the yt-dlp core to the latest version.
 
 ## Video
 
@@ -209,8 +209,8 @@ Available resolutions:
 
 Automatic bitrate selection.
 
-### Option 3 — 1080p + MP3
-Downloads video and extracts audio as MP3.
+### Option 3 — 1080p MP4 (Standard)
+Downloads the best video (capped at 1080p) and audio, then seamlessly merges them into a widely compatible MP4 format.
 Includes:
 * embedded cover artwork;
 * metadata;
@@ -257,7 +257,7 @@ Log format:
 № | URL | Mode | Platform | Size | Title | Date Time | Status
 
 Example:
-1 | https://youtube.com/... | audio | youtube | 3810000 | My Song | 07.06.2026 20:32 | successfully
+1 | https://youtube.com/... | 2 | youtube | 3810000 | My Song | 07.06.2026 20:32 | successfully
 
 # Usage
 
@@ -265,7 +265,7 @@ Run:
 yt-dlp pro.bat
 
 Then:
-1. Paste a URL OR type "U" to update yt-dlp.
+1. Paste a URL OR type "U" to update yt-dlp, "9" to clear archives.
 2. Select:
    * Video
    * Audio
