@@ -298,10 +298,10 @@ echo ---------------------------------------
 :: СКАЧИВАНИЕ ВИДЕО ИЛИ АУДИО
 if "!mode!"=="1" (
     if "!vmode!"=="1" (
-        "%YTDLP%" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "%FFMPEG%" -f "bestvideo+bestaudio" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "%url%"
+        "%YTDLP%" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "%FFMPEG%" -f "bestvideo+bestaudio/best" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "%url%"
     )
     if "!vmode!"=="3" (
-        "%YTDLP%" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "%FFMPEG%" -f "bestvideo[height<=1080]+bestaudio" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "%url%"
+        "%YTDLP%" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "%FFMPEG%" -f "bestvideo[height<=1080]+bestaudio/best[height<=1080]/best" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "%url%"
     )
     if "!vmode!"=="2" (
         "%YTDLP%" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "%FFMPEG%" -f "!FILTER!" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "%url%"
