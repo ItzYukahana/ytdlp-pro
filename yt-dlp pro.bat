@@ -197,16 +197,15 @@ set /p res=Выбор:
 
 if "!res!"=="0" goto EXIT_APP
 
-if "!res!"=="1" (set "FILTER=bestvideo[height<=144]+bestaudio" & set "QUALITY_TAG=144p")
-if "!res!"=="2" (set "FILTER=bestvideo[height<=240]+bestaudio" & set "QUALITY_TAG=240p")
-if "!res!"=="3" (set "FILTER=bestvideo[height<=480]+bestaudio" & set "QUALITY_TAG=480p")
-if "!res!"=="4" (set "FILTER=bestvideo[height<=720]+bestaudio" & set "QUALITY_TAG=720p")
-if "!res!"=="5" (set "FILTER=bestvideo[height<=1080]+bestaudio" & set "QUALITY_TAG=1080p")
-if "!res!"=="6" (set "FILTER=bestvideo[height<=1440]+bestaudio" & set "QUALITY_TAG=1440p")
-if "!res!"=="7" (set "FILTER=bestvideo[height<=2160]+bestaudio" & set "QUALITY_TAG=2160p")
+if "!res!"=="1" (set "FILTER=bestvideo[height<=144]+bestaudio/best[height<=144]/best" & set "QUALITY_TAG=144p")
+if "!res!"=="2" (set "FILTER=bestvideo[height<=240]+bestaudio/best[height<=240]/best" & set "QUALITY_TAG=240p")
+if "!res!"=="3" (set "FILTER=bestvideo[height<=480]+bestaudio/best[height<=480]/best" & set "QUALITY_TAG=480p")
+if "!res!"=="4" (set "FILTER=bestvideo[height<=720]+bestaudio/best[height<=720]/best" & set "QUALITY_TAG=720p")
+if "!res!"=="5" (set "FILTER=bestvideo[height<=1080]+bestaudio/best[height<=1080]/best" & set "QUALITY_TAG=1080p")
+if "!res!"=="6" (set "FILTER=bestvideo[height<=1440]+bestaudio/best[height<=1440]/best" & set "QUALITY_TAG=1440p")
+if "!res!"=="7" (set "FILTER=bestvideo[height<=2160]+bestaudio/best[height<=2160]/best" & set "QUALITY_TAG=2160p")
 
 goto START_DOWNLOAD
-
 :MENU_AUDIO
 echo.
 echo === АУДИО === (0 - Выход)
