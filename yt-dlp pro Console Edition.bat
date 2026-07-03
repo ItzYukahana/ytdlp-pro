@@ -1,6 +1,7 @@
 @echo off
 chcp 65001 >nul
 setlocal enabledelayedexpansion
+set "AUTO_PROXY_MODE=0"
 
 :: ===================== ПУТИ =====================
 set "BASE=%~dp0"
@@ -299,40 +300,22 @@ set "url=%~1"
 set "STATUS=successfully"
 set "PROXY_PARAM="
 
-call :GET_PROXY_FOR_URL "!url!"
-
-echo.
-echo ---------------------------------------
-echo Обработка: !url!
-echo Используемый прокси: !PROXY_PARAM!
-echo ---------------------------------------
-
-if "!mode!"=="1" (
-    if "!vmode!"=="1" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo+bestaudio/best" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
-    if "!vmode!"=="3" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo[height<=1080]+bestaudio[height<=1080]/best" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
-    if "!vmode!"=="2" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "!FILTER!" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
+if "!AUTO_PROXY_MODE!"=="1" (
+    call :AUTO_PROXY_DOWNLOAD "!url!"
+) else (
+    call :GET_PROXY_FOR_URL "!url!"
+    echo.
+    echo ---------------------------------------
+    echo Обработка: !url!
+    echo Используемый прокси: !PROXY_PARAM!
+    echo ---------------------------------------
+    call :RUN_YTDLP "!url!" "!PROXY_PARAM!"
+    if errorlevel 1 set "STATUS=not successfully"
 )
 
-if "!mode!"=="2" (
-    if "!amode!"=="1" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
-    if "!amode!"=="3" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format m4a --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --postprocessor-args "ffmpeg:-b:a 320k" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
-    if "!amode!"=="2" (
-        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format !AUDIO_FORMAT! --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
-    )
-)
+goto :DOWNLOAD_ITEM_AFTER
 
-if errorlevel 1 set "STATUS=not successfully"
-
+:DOWNLOAD_ITEM_AFTER
 set "SITE=unknown"
 set "SIZE=unknown"
 set "TITLE=unknown"
@@ -364,6 +347,128 @@ echo !COUNT! ^| !url! ^| !mode! ^| !SITE! ^| !SIZE! ^| !TITLE! ^| !TIME! ^| !STA
 
 goto :eof
 
+:RUN_YTDLP
+set "url=%~1"
+set "PROXY_PARAM=%~2"
+set "LOG_PROXY=!BASE!proxy_error.log"
+
+if "!mode!"=="1" (
+    if "!vmode!"=="1" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo+bestaudio/best" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+    if "!vmode!"=="3" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo[height<=1080]+bestaudio[height<=1080]/best" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+    if "!vmode!"=="2" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "!FILTER!" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+)
+
+if "!mode!"=="2" (
+    if "!amode!"=="1" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+    if "!amode!"=="3" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format m4a --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --postprocessor-args "ffmpeg:-b:a 320k" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+    if "!amode!"=="2" (
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format !AUDIO_FORMAT! --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>"!LOG_PROXY!"
+    )
+)
+
+if errorlevel 1 exit /b 1
+exit /b 0
+
+:AUTO_PROXY_DOWNLOAD
+set "url=%~1"
+set "STATUS=not successfully"
+set "PROXY_PARAM="
+set "found_proxy=0"
+set "excluded="
+
+if not exist "!BASE!proxy list.txt" (
+    echo Файл proxy list.txt не найден.
+    echo Запустите Update Proxies.bat для его создания.
+    pause
+    goto :eof
+)
+
+echo.
+echo ---------------------------------------
+echo Автоматический режим прокси: !url!
+echo ---------------------------------------
+
+for /f "usebackq tokens=* delims=" %%P in ("!BASE!proxy list.txt") do (
+    set "proxy=%%P"
+    if defined proxy call :AUTO_PROXY_TRY "!proxy!"
+    if "!AUTO_PROXY_TRY_RESULT!"=="0" (
+        set "STATUS=successfully"
+        set "found_proxy=1"
+        goto :proxy_selected
+    )
+    if "!AUTO_PROXY_TRY_RESULT!"=="2" goto :proxy_error_exit
+)
+
+if "!found_proxy!"=="0" (
+    echo Не найден рабочий прокси в proxy list.txt.
+    set "STATUS=not successfully"
+)
+goto :proxy_done
+
+:proxy_selected
+goto :proxy_done
+
+:proxy_error_exit
+goto :proxy_done
+
+:proxy_done
+goto :eof
+
+:AUTO_PROXY_TRY
+set "proxy=%~1"
+set "AUTO_PROXY_TRY_RESULT=1"
+if "%proxy%"=="" exit /b 1
+
+call :IS_EXCLUDED_PROXY "%proxy%"
+if "%IS_EXCLUDED_RESULT%"=="1" exit /b 1
+
+set "PROXY_PARAM=--proxy %proxy%"
+echo Попытка прокси: %proxy%
+call :RUN_YTDLP "!url!" "!PROXY_PARAM!"
+set "runrc=%ERRORLEVEL%"
+if %runrc% NEQ 0 (
+    call :CHECK_PROXY_ERROR
+    if "%PROXY_ERROR%"=="1" (
+        echo Прокси %proxy% не рабочий, добавляем в исключение.
+        set "excluded=!excluded!|%proxy%|"
+        set "AUTO_PROXY_TRY_RESULT=1"
+        exit /b 1
+    )
+    echo Ошибка не связана с прокси:
+    type "!BASE!proxy_error.log"
+    set "AUTO_PROXY_TRY_RESULT=2"
+    exit /b 0
+)
+set "AUTO_PROXY_TRY_RESULT=0"
+exit /b 0
+
+:IS_EXCLUDED_PROXY
+set "proxy=%~1"
+set "IS_EXCLUDED_RESULT=0"
+if defined excluded (
+    set "check=!excluded:|%proxy%|=!"
+    if not "!check!"=="!excluded!" set "IS_EXCLUDED_RESULT=1"
+)
+goto :eof
+
+:CHECK_PROXY_ERROR
+set "PROXY_ERROR=0"
+if exist "!BASE!proxy_error.log" (
+    findstr /I /C:"tunnel" /C:"connection" /C:"timed out" /C:"refused" /C:"403" /C:"429" /C:"socks" "!BASE!proxy_error.log" >nul 2>&1
+    if not errorlevel 1 set "PROXY_ERROR=1"
+)
+goto :eof
+
 :SANITIZE_TITLE
 set "PL_TITLE=!PL_TITLE::=-!"
 set "PL_TITLE=!PL_TITLE:?=-!"
@@ -384,30 +489,102 @@ goto :eof
 
 :: ===================== МЕНЮ ПРОКСИ =====================
 :PROXY_MENU
-set "PROXY_FILE=!BASE!proxy settings.txt"
-
 echo.
 echo =======================================
 echo     УПРАВЛЕНИЕ ПРОКСИ
 echo =======================================
 echo.
-echo 1 - Добавить/Изменить прокси
-echo 2 - Просмотреть активные прокси
-echo 3 - Удалить прокси для сайта
-echo 4 - Очистить все прокси
-echo 0 - Вернуться в главное меню
+if "!AUTO_PROXY_MODE!"=="1" (
+    echo Автоматический режим прокси: ВКЛЮЧЁН
+    echo B - Отключить автоматический режим прокси
+    echo 0 - Вернуться в главное меню
+) else (
+    echo Автоматический режим прокси: ВЫКЛЮЧЕН
+    echo A - Включить автоматический режим прокси
+    echo 1 - Добавить/Изменить прокси
+    echo 2 - Просмотреть активные прокси
+    echo 3 - Удалить прокси для сайта
+    echo 4 - Очистить все прокси
+    echo 0 - Вернуться в главное меню
+)
 echo.
 set /p proxy_choice=Выбор:
 
-if "!proxy_choice!"=="0" (
+if /i "!proxy_choice!"=="0" (
     cls
     goto START_MENU
 )
 
-if "!proxy_choice!"=="1" goto ADD_PROXY
-if "!proxy_choice!"=="2" goto VIEW_PROXIES
-if "!proxy_choice!"=="3" goto REMOVE_PROXY
-if "!proxy_choice!"=="4" goto CLEAR_ALL_PROXIES
+if /i "!proxy_choice!"=="A" (
+    if "!AUTO_PROXY_MODE!"=="1" (
+        echo Автоматический режим прокси уже включён.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    set "AUTO_PROXY_MODE=1"
+    echo.
+    echo Автоматический режим прокси включён.
+    echo Все последующие скачивания будут выполняться выполняться через proxy list.txt.
+    pause
+    cls
+    goto START_MENU
+)
+
+if /i "!proxy_choice!"=="B" (
+    if "!AUTO_PROXY_MODE!"=="0" (
+        echo Автоматический режим прокси уже выключен.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    set "AUTO_PROXY_MODE=0"
+    echo.
+    echo Автоматический режим прокси отключен.
+    pause
+    cls
+    goto START_MENU
+)
+
+if /i "!proxy_choice!"=="1" (
+    if "!AUTO_PROXY_MODE!"=="1" (
+        echo В режиме AUTO прокси нельзя настраивать доменные прокси.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    goto ADD_PROXY
+)
+
+if /i "!proxy_choice!"=="2" (
+    if "!AUTO_PROXY_MODE!"=="1" (
+        echo В режиме AUTO прокси нельзя просматривать доменные прокси.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    goto VIEW_PROXIES
+)
+
+if /i "!proxy_choice!"=="3" (
+    if "!AUTO_PROXY_MODE!"=="1" (
+        echo В режиме AUTO прокси нельзя удалять доменные прокси.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    goto REMOVE_PROXY
+)
+
+if /i "!proxy_choice!"=="4" (
+    if "!AUTO_PROXY_MODE!"=="1" (
+        echo В режиме AUTO прокси нельзя очищать доменные прокси.
+        pause
+        cls
+        goto PROXY_MENU
+    )
+    goto CLEAR_ALL_PROXIES
+)
 
 echo Неверный выбор!
 pause
