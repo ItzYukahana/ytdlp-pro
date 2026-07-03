@@ -19,15 +19,15 @@ set "PLAYLIST_FILE=!TEMP_DIR!\temp file with links.txt"
 set "META_FILE=!TEMP_DIR!\meta.txt"
 set "URL_CHECK_FILE=!TEMP_DIR!\check.txt"
 
-if not exist "!VIDEO_DIR!" mkdir "!VIDEO_DIR!"
-if not exist "!AUDIO_DIR!" mkdir "!AUDIO_DIR!"
-if not exist "!TEMP_DIR!" mkdir "!TEMP_DIR!"
-if not exist "!ARCHIVE_DIR!" mkdir "!ARCHIVE_DIR!"
+if not exist "!VIDEO_DIR!" mkdir "!VIDEO_DIR!" 2>nul
+if not exist "!AUDIO_DIR!" mkdir "!AUDIO_DIR!" 2>nul
+if not exist "!TEMP_DIR!" mkdir "!TEMP_DIR!" 2>nul
+if not exist "!ARCHIVE_DIR!" mkdir "!ARCHIVE_DIR!" 2>nul
 
 :: ===================== ЛОГ СЧЁТЧИК =====================
 set /a COUNT=0
 if exist "!LOGFILE!" (
-    for /f %%A in ('type "!LOGFILE!" ^| find /c /v ""') do set /a COUNT=%%A
+    for /f %%A in ('type "!LOGFILE!" 2^>nul ^| find /c /v ""') do set /a COUNT=%%A
 )
 
 :START_MENU
@@ -38,6 +38,7 @@ echo =======================================
 echo.
 echo Введите ссылку 
 echo Введите "U" для обновления yt-dlp.
+echo Введите "P" для настройки ПРОКСИ.
 echo Введите "9" для ОЧИСТКИ ВСЕХ АРХИВОВ.
 echo Введите "0" для выхода.
 echo.
@@ -50,7 +51,7 @@ if "!input_url!"=="0" goto EXIT_APP
 if "!input_url!"=="9" (
     echo.
     echo Очистка папки архивов...
-    if exist "!ARCHIVE_DIR!\*.txt" del /q "!ARCHIVE_DIR!\*.txt"
+    if exist "!ARCHIVE_DIR!\*.txt" del /q "!ARCHIVE_DIR!\*.txt" 2>nul
     echo Все архивы успешно удалены!
     pause
     cls
@@ -67,8 +68,13 @@ if /i "!input_url!"=="U" (
     goto START_MENU
 )
 
-if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!"
-mkdir "!TEMP_DIR!"
+if /i "!input_url!"=="P" (
+    cls
+    goto PROXY_MENU
+)
+
+if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!" 2>nul
+mkdir "!TEMP_DIR!" 2>nul
 
 :: ===================== АНАЛИЗ ССЫЛКИ =====================
 echo.
@@ -80,7 +86,7 @@ set "PL_TITLE="
 
 > "!URL_CHECK_FILE!" echo(!input_url!
 
-findstr /i "youtube.com youtu.be" "!URL_CHECK_FILE!" >nul
+findstr /i "youtube.com youtu.be" "!URL_CHECK_FILE!" >nul 2>&1
 if not errorlevel 1 set "IS_YOUTUBE=1"
 
 if "!IS_YOUTUBE!"=="1" goto ANALYZE_YOUTUBE
@@ -89,12 +95,12 @@ echo Обнаружена ссылка стороннего сайта (буде
 goto CHOOSE_FORMAT
 
 :ANALYZE_YOUTUBE
-findstr /i /c:"watch?v=" /c:"youtu.be/" /c:"shorts/" "!URL_CHECK_FILE!" >nul
+findstr /i /c:"watch?v=" /c:"youtu.be/" /c:"shorts/" "!URL_CHECK_FILE!" >nul 2>&1
 if not errorlevel 1 (
     echo Обнаружено одиночное видео YouTube.
     set "IS_PLAYLIST=0"
 ) else (
-    findstr /i /c:"list=" /c:"/c/" /c:"/channel/" /c:"/user/" /c:"@" /c:"/playlist" "!URL_CHECK_FILE!" >nul
+    findstr /i /c:"list=" /c:"/c/" /c:"/channel/" /c:"/user/" /c:"@" /c:"/playlist" "!URL_CHECK_FILE!" >nul 2>&1
     if not errorlevel 1 (
         echo Обнаружен YouTube Плейлист или Канал. Получение названия...
         set "IS_PLAYLIST=1"
@@ -104,7 +110,7 @@ if not errorlevel 1 (
         
         if exist "!META_FILE!" (
             set /p PL_TITLE=<"!META_FILE!"
-            del "!META_FILE!"
+            del "!META_FILE!" 2>nul
         )
         
         if defined PL_TITLE set "PL_TITLE=!PL_TITLE:"=!"
@@ -149,7 +155,7 @@ if "!IS_PLAYLIST!"=="1" (
     set "TARGET_AUDIO_DIR=!AUDIO_DIR!\!PL_TITLE!"
 )
 
-if "!mode!"=="1" if not exist "!TARGET_VIDEO_DIR!" mkdir "!TARGET_VIDEO_DIR!"
+if "!mode!"=="1" if not exist "!TARGET_VIDEO_DIR!" mkdir "!TARGET_VIDEO_DIR!" 2>nul
 if "!mode!"=="2" if not exist "!TARGET_AUDIO_DIR!" mkdir "!TARGET_AUDIO_DIR!"
 
 if "!IS_PLAYLIST!"=="1" (
@@ -278,46 +284,50 @@ echo.
 echo =====================
 echo ВСЕ ЗАДАЧИ ЗАВЕРШЕНЫ
 echo =====================
-if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!"
+if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!" 2>nul
 pause
 cls
 goto START_MENU
 
 :EXIT_APP
-if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!"
+if exist "!TEMP_DIR!" rd /s /q "!TEMP_DIR!" 2>nul
 exit
 
 :: ===================== ФУНКЦИИ =====================
 :DOWNLOAD_ITEM
 set "url=%~1"
 set "STATUS=successfully"
+set "PROXY_PARAM="
+
+call :GET_PROXY_FOR_URL "!url!"
 
 echo.
 echo ---------------------------------------
 echo Обработка: !url!
+echo Используемый прокси: !PROXY_PARAM!
 echo ---------------------------------------
 
 if "!mode!"=="1" (
     if "!vmode!"=="1" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo+bestaudio/best" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo+bestaudio/best" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
     if "!vmode!"=="3" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo[height<=1080]+bestaudio[height<=1080]/best" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "bestvideo[height<=1080]+bestaudio[height<=1080]/best" --merge-output-format mp4 --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
     if "!vmode!"=="2" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "!FILTER!" -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -f "!FILTER!" --no-warnings -P "!TARGET_VIDEO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
 )
 
 if "!mode!"=="2" (
     if "!amode!"=="1" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
     if "!amode!"=="3" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format m4a --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --postprocessor-args "ffmpeg:-b:a 320k" -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format m4a --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --postprocessor-args "ffmpeg:-b:a 320k" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
     if "!amode!"=="2" (
-        "!YTDLP!" --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format !AUDIO_FORMAT! --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!"
+        "!YTDLP!" !PROXY_PARAM! --no-playlist -i --download-archive "!CURRENT_ARCHIVE!" --ffmpeg-location "!FFMPEG!" -x --audio-format !AUDIO_FORMAT! --embed-thumbnail --embed-metadata --parse-metadata "uploader:%%(artist)s" --no-warnings -P "!TARGET_AUDIO_DIR!" -o "%%(title)s.%%(ext)s" "!url!" 2>nul
     )
 )
 
@@ -327,7 +337,8 @@ set "SITE=unknown"
 set "SIZE=unknown"
 set "TITLE=unknown"
 
-"!YTDLP!" --print "%%(extractor)s" --print "%%(filesize,filesize_approx)s" --print "%%(title)s" --no-warnings --no-playlist "!url!" > "!META_FILE!" 2>nul
+"!YTDLP!" !PROXY_PARAM! --print "%%(extractor)s" --print "%%(filesize,filesize_approx)s" --print "%%(title)s" --no-warnings --no-playlist "!url!" > "!META_FILE!" 2>nul
+    findstr /i /c:"youtube.com" /c:"youtu.be" "!URL_CHECK_FILE!" >nul 2>nul
 
 if exist "!META_FILE!" (
     <"!META_FILE!" (
@@ -335,7 +346,7 @@ if exist "!META_FILE!" (
         set /p SIZE=
         set /p TITLE=
     )
-    del "!META_FILE!"
+    del "!META_FILE!" 2>nul
 )
 
 if defined SITE set "SITE=!SITE:"=!"
@@ -369,4 +380,200 @@ if "!PL_TITLE:~-1!"==" " set "PL_TITLE=!PL_TITLE:~0,-1!" & goto TRIM_LOOP
 if "!PL_TITLE:~-1!"=="." set "PL_TITLE=!PL_TITLE:~0,-1!" & goto TRIM_LOOP
 
 if "!PL_TITLE!"=="" set "PL_TITLE=Playlist"
+goto :eof
+
+:: ===================== МЕНЮ ПРОКСИ =====================
+:PROXY_MENU
+set "PROXY_FILE=!BASE!proxy settings.txt"
+
+echo.
+echo =======================================
+echo     УПРАВЛЕНИЕ ПРОКСИ
+echo =======================================
+echo.
+echo 1 - Добавить/Изменить прокси
+echo 2 - Просмотреть активные прокси
+echo 3 - Удалить прокси для сайта
+echo 4 - Очистить все прокси
+echo 0 - Вернуться в главное меню
+echo.
+set /p proxy_choice=Выбор:
+
+if "!proxy_choice!"=="0" (
+    cls
+    goto START_MENU
+)
+
+if "!proxy_choice!"=="1" goto ADD_PROXY
+if "!proxy_choice!"=="2" goto VIEW_PROXIES
+if "!proxy_choice!"=="3" goto REMOVE_PROXY
+if "!proxy_choice!"=="4" goto CLEAR_ALL_PROXIES
+
+echo Неверный выбор!
+pause
+cls
+goto PROXY_MENU
+
+:ADD_PROXY
+echo.
+echo Введите адрес прокси (например: 192.168.1.1:8080):
+set /p proxy_address=Ввод: 
+
+if "!proxy_address!"=="" (
+    echo Адрес прокси не может быть пустым!
+    pause
+    goto PROXY_MENU
+)
+
+echo.
+echo Введите сайт/домен для этого прокси (например: youtube.com):
+set /p proxy_domain=Ввод: 
+
+if "!proxy_domain!"=="" (
+    echo Домен не может быть пустым!
+    pause
+    goto PROXY_MENU
+)
+
+call :SAVE_PROXY "!proxy_address!" "!proxy_domain!"
+echo.
+echo Прокси успешно сохранён!
+pause
+cls
+goto PROXY_MENU
+
+:VIEW_PROXIES
+cls
+echo.
+echo =======================================
+echo     АКТИВНЫЕ ПРОКСИ
+echo =======================================
+echo.
+
+if not exist "!PROXY_FILE!" (
+    echo Прокси не найдены. Файл не существует.
+    echo.
+    pause
+    goto PROXY_MENU
+)
+
+type "!PROXY_FILE!"
+echo.
+pause
+goto PROXY_MENU
+
+:REMOVE_PROXY
+echo.
+echo Введите домен прокси для удаления (например: youtube.com):
+set /p del_domain=Ввод: 
+
+if "!del_domain!"=="" (
+    echo Домен не может быть пустым!
+    pause
+    goto PROXY_MENU
+)
+
+call :DELETE_PROXY "!del_domain!"
+echo.
+echo Прокси удалён!
+pause
+cls
+goto PROXY_MENU
+
+:CLEAR_ALL_PROXIES
+echo.
+echo Вы уверены? (Y/N)
+set /p confirm=Подтверждение: 
+
+if /i "!confirm!"=="Y" (
+    if exist "!PROXY_FILE!" del /q "!PROXY_FILE!"
+    echo Все прокси очищены!
+) else (
+    echo Отменено.
+)
+pause
+cls
+goto PROXY_MENU
+
+:: ===================== ФУНКЦИИ ПРОКСИ =====================
+:SAVE_PROXY
+set "proxy_address=%~1"
+set "proxy_domain=%~2"
+set "PROXY_FILE=!BASE!proxy settings.txt"
+
+setlocal enabledelayedexpansion
+if exist "!PROXY_FILE!" (
+    set "found=0"
+    for /f "usebackq tokens=1,2 delims=|" %%A in ("!PROXY_FILE!") do (
+        if "%%B"=="!proxy_domain!" (
+            set "found=1"
+        )
+    ) 2>nul
+    
+    if "!found!"=="0" (
+        echo !proxy_address!^|!proxy_domain!>> "!PROXY_FILE!"
+    ) else (
+        REM Удаляем старую запись и добавляем новую
+        setlocal enabledelayedexpansion
+        set "temp_file=!BASE!Temp\proxy_temp.txt"
+        if not exist "!BASE!Temp" mkdir "!BASE!Temp" 2>nul
+        type nul > "!temp_file!" 2>nul
+        
+        for /f "usebackq tokens=1,2 delims=|" %%A in ("!PROXY_FILE!") do (
+            if not "%%B"=="!proxy_domain!" (
+                echo %%A^|%%B>> "!temp_file!"
+            )
+        ) 2>nul
+        
+        move /y "!temp_file!" "!PROXY_FILE!" >nul 2>nul
+        echo !proxy_address!^|!proxy_domain!>> "!PROXY_FILE!"
+        endlocal
+    )
+) else (
+    echo !proxy_address!^|!proxy_domain!> "!PROXY_FILE!"
+)
+endlocal
+goto :eof
+
+:DELETE_PROXY
+set "del_domain=%~1"
+set "PROXY_FILE=!BASE!proxy settings.txt"
+
+if not exist "!PROXY_FILE!" goto :eof
+
+setlocal enabledelayedexpansion
+set "temp_file=!BASE!Temp\proxy_temp.txt"
+if not exist "!BASE!Temp" mkdir "!BASE!Temp" 2>nul
+type nul > "!temp_file!" 2>nul
+
+for /f "usebackq delims=|" %%A in ("!PROXY_FILE!") do (
+    for /f "tokens=2 delims=|" %%D in ("%%A") do (
+        if not "%%D"=="!del_domain!" (
+            echo %%A>> "!temp_file!"
+        )
+    )
+) 2>nul
+
+move /y "!temp_file!" "!PROXY_FILE!" >nul 2>nul
+endlocal
+goto :eof
+
+:GET_PROXY_FOR_URL
+set "url=%~1"
+set "PROXY_FILE=!BASE!proxy settings.txt"
+set "PROXY_PARAM="
+
+if not exist "!PROXY_FILE!" goto :eof
+
+for /f "usebackq tokens=1,2 delims=|" %%A in ("!PROXY_FILE!") do (
+    set "proxy_addr=%%A"
+    set "proxy_dom=%%B"
+    if not "!url!"=="" (
+        call set "temp=%%url:%%proxy_dom%%=%%"
+        if not "!temp!"=="!url!" (
+            set "PROXY_PARAM=--proxy !proxy_addr!"
+        )
+    )
+) 2>nul
+
 goto :eof
